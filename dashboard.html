@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WaConnect — Dashboard</title>
+<link rel="stylesheet" href="/css/app.css"/>
+<style>
+.welcome-banner {
+  background: linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
+  border-radius: var(--r-lg); padding: 28px 32px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; overflow: hidden; color: var(--paper);
+}
+.welcome-banner::before {
+  content: '和'; font-family: var(--jp); font-size: 180px; font-weight: 600;
+  position: absolute; right: -20px; bottom: -50px;
+  color: rgba(14,197,216,0.08); pointer-events: none; line-height: 1;
+}
+.welcome-title { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.welcome-sub { font-size: 14px; opacity: 0.65; }
+.ai-badge { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px; background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3); font-size:12px; font-weight:600; color:#a78bfa; margin-top:12px; }
+.ai-dot { width:6px; height:6px; border-radius:50%; background:#a78bfa; animation:blink 2s infinite; }
+.type-icon { font-size: 28px; margin-bottom: 6px; }
+.type-label { font-size: 11px; font-family: var(--mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: .6; }
+
+/* Chart */
+.mini-bar { display:flex; align-items:flex-end; gap:4px; height:48px; }
+.mini-bar-col { flex:1; border-radius:3px 3px 0 0; min-width:8px; background:rgba(14,197,216,0.3); transition:height .5s ease; }
+.mini-bar-col:last-child { background:var(--teal); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg width="30" height="30" viewBox="0 0 200 200" fill="none">
+        <path d="M 144.7 36.1 A 78 78 0 1 1 106.8 22.3" fill="none" stroke="#0B2A4A" stroke-width="10" stroke-linecap="round"/>
+        <g stroke="#0EC5D8" stroke-width="2.2"><line x1="60" y1="70" x2="100" y2="55"/><line x1="100" y1="55" x2="140" y2="80"/><line x1="60" y1="70" x2="80" y2="115"/><line x1="80" y1="115" x2="125" y2="120"/><line x1="100" y1="55" x2="125" y2="120"/><line x1="125" y1="120" x2="100" y2="155"/><line x1="140" y1="80" x2="125" y2="120"/></g>
+        <circle cx="60" cy="70" r="5" fill="#0EC5D8"/><circle cx="100" cy="55" r="5" fill="#0EC5D8"/><circle cx="140" cy="80" r="5" fill="#0EC5D8"/><circle cx="80" cy="115" r="5" fill="#0EC5D8"/><circle cx="125" cy="120" r="8" fill="#0EC5D8"/><circle cx="100" cy="155" r="5" fill="#0EC5D8"/>
+      </svg>
+      <span class="topbar-logo-text">Wa<span>Connect</span></span>
+    </div>
+    <div class="topbar-sep"></div>
+    <div id="aiStatusBadge" class="ai-badge hidden">
+      <span class="ai-dot"></span>IA Conectada
+    </div>
+    <div class="topbar-user" onclick="toggleUserMenu()">
+      <div class="topbar-avatar" id="topAvatar">?</div>
+      <span class="topbar-name" id="topName">Cargando…</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <!-- User dropdown -->
+    <div id="userMenu" class="hidden" style="position:absolute;top:58px;right:24px;background:var(--paper);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-md);padding:8px;min-width:200px;z-index:200;">
+      <div style="padding:10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+        <div style="font-size:13px;font-weight:600;" id="menuName"></div>
+        <div style="font-size:11px;color:var(--muted);" id="menuEmail"></div>
+      </div>
+      <button onclick="logout()" class="nav-item" style="color:#dc2626;width:100%;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Menú</div>
+    <button class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" id="nav-cases" onclick="showView('cases')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Casos
+    </button>
+    <button class="nav-item" id="nav-new" onclick="openNewCaseModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Nueva mediación
+    </button>
+    <div class="sidebar-bottom">
+      <button class="nav-item" onclick="window.location.href='/'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        Inicio
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard">
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-title">Bienvenido, <span id="welcomeName">…</span> 👋</div>
+          <div class="welcome-sub">Panel de mediación y cultura de paz · WaConnect</div>
+        </div>
+        <div style="position:relative;z-index:1;">
+          <div class="type-icon" id="instTypeIcon">🏛️</div>
+          <div class="type-label" id="instTypeLabel">Institución</div>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-label">Total de casos</div>
+          <div class="stat-value" id="s-total">—</div>
+          <div class="stat-sub">registrados</div>
+        </div>
+        <div class="stat-card stat-teal">
+          <div class="stat-label">Casos activos</div>
+          <div class="stat-value" id="s-active">—</div>
+          <div class="stat-sub">en proceso</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-label">Resueltos</div>
+          <div class="stat-value" id="s-resolved">—</div>
+          <div class="stat-sub">con acuerdo</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasa de resolución</div>
+          <div class="stat-value" id="s-rate">—</div>
+          <div class="stat-sub">de efectividad</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <!-- Recent cases -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <div>
+              <div style="font-size:15px;font-weight:700;">Casos recientes</div>
+              <div class="label mt-4">Últimas mediaciones</div>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="showView('cases')">Ver todos</button>
+          </div>
+          <div id="recentList"></div>
+        </div>
+
+        <!-- By type -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <div>
+              <div style="font-size:15px;font-weight:700;">Tipos de conflicto</div>
+              <div class="label mt-4">Distribución</div>
+            </div>
+          </div>
+          <div id="typeChart" style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;background:linear-gradient(135deg,rgba(139,92,246,0.08),rgba(14,197,216,0.06));border:1px solid rgba(139,92,246,0.15);border-radius:var(--r-lg);padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:15px;font-weight:700;color:var(--deep);margin-bottom:4px;">¿Listo para mediar con IA?</div>
+          <div style="font-size:13px;color:var(--muted);">La IA puede clasificar el conflicto, guiar la mediación y redactar el acuerdo automáticamente.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewCaseModal(true)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4"/></svg>
+          Nueva mediación con IA
+        </button>
+      </div>
+    </div>
+
+    <!-- CASES VIEW -->
+    <div id="view-cases" class="hidden">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Casos de mediación</div>
+          <div class="page-sub">Gestión y seguimiento de todos los conflictos</div>
+        </div>
+        <button class="btn btn-primary" onclick="openNewCaseModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nuevo caso
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="search-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Buscar casos…" oninput="filterCases()"/>
+          </div>
+          <div class="filter-row">
+            <select class="filter-select" id="statusFilter" onchange="filterCases()">
+              <option value="">Todos los estados</option>
+              <option value="nuevo">Nuevo</option>
+              <option value="activo">Activo</option>
+              <option value="resuelto">Resuelto</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+            <select class="filter-select" id="modeFilter" onchange="filterCases()">
+              <option value="">Todos los modos</option>
+              <option value="1">Con IA</option>
+              <option value="0">Humano</option>
+            </select>
+          </div>
+        </div>
+        <div class="case-list" id="caseList">
+          <div class="case-empty">Cargando casos…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- NEW CASE MODAL -->
+<div id="newCaseModal" class="modal-backdrop hidden" onclick="closeCaseModal(event)">
+  <div class="modal modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Nueva mediación</div>
+        <div class="modal-steps mt-8" id="stepIndicator">
+          <div class="modal-step active" id="step-ind-1"></div>
+          <div class="modal-step" id="step-ind-2"></div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeNewCaseModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Step 1: Case info -->
+    <div id="case-step-1">
+      <div class="modal-body">
+        <div id="modeToggleWrap">
+          <div class="form-label mb-16">Modo de mediación</div>
+          <div class="toggle-group">
+            <button class="toggle-btn" id="mode-human" onclick="selectMode(false)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Mediador humano
+            </button>
+            <button class="toggle-btn active ai-mode" id="mode-ai" onclick="selectMode(true)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>
+              Asistido por IA
+            </button>
+          </div>
+          <div id="aiModeNote" style="font-size:12.5px;color:#7c3aed;margin-top:8px;padding:8px 12px;background:rgba(139,92,246,0.06);border-radius:8px;border:1px solid rgba(139,92,246,0.15);">
+            ✨ La IA clasificará el conflicto automáticamente y te guiará en la mediación
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Título del conflicto</label>
+          <input type="text" class="form-input" id="nc-title" placeholder="Ej. Disputa entre departamentos por uso de espacios"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Descripción detallada</label>
+          <textarea class="form-textarea" id="nc-desc" rows="4" placeholder="Describe el conflicto: qué ocurrió, cuándo, cómo afecta a las partes y a la institución…" style="min-height:110px;"></textarea>
+        </div>
+
+        <div id="humanMediatorWrap" class="form-group hidden">
+          <label class="form-label">Nombre del mediador <span style="font-weight:400;opacity:.55">(opcional)</span></label>
+          <input type="text" class="form-input" id="nc-mediator" placeholder="Ej. Lic. María García"/>
+        </div>
+
+        <div id="modalAlert" class="alert hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeNewCaseModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="goStep2()">Siguiente: Partes →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Parties -->
+    <div id="case-step-2" class="hidden">
+      <div class="modal-body">
+        <div style="font-size:14px;font-weight:600;color:var(--deep);margin-bottom:4px;">Partes involucradas</div>
+        <div class="form-hint mb-16">Agrega al menos una parte. Puedes agregar más desde el caso.</div>
+
+        <div id="partiesList" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+        <button class="btn btn-outline btn-sm" onclick="addPartyRow()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar parte
+        </button>
+
+        <div id="modal2Alert" class="alert hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="goStep1()">← Atrás</button>
+        <button class="btn btn-primary" id="createCaseBtn" onclick="createCase()">
+          Crear mediación →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────
+let token = localStorage.getItem('wc_token');
+let institution = JSON.parse(localStorage.getItem('wc_inst') || 'null');
+let allCases = [];
+let aiAssisted = true;
+let partyCount = 0;
+
+// ── Guard ─────────────────────────────────────────────────────────
+if (!token) { window.location.href = '/auth.html'; }
+
+// ── API helper ────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...(opts.headers || {}) }
+  });
+  if (r.status === 401) { localStorage.clear(); window.location.href = '/auth.html'; }
+  return r;
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+const typeIcons = { educacion:'🏫', empresa:'🏢', gobierno:'🏛️', salud:'🏥', ong:'🤝', otro:'🌐' };
+const typeLabels = { educacion:'Educativa', empresa:'Empresa', gobierno:'Gobierno', salud:'Salud', ong:'ONG / Civil', otro:'Otra' };
+
+async function init() {
+  if (!institution) { window.location.href = '/auth.html'; return; }
+
+  document.getElementById('welcomeName').textContent = institution.name;
+  document.getElementById('topName').textContent = institution.name;
+  document.getElementById('topAvatar').textContent = institution.name.charAt(0).toUpperCase();
+  document.getElementById('menuName').textContent = institution.name;
+  document.getElementById('menuEmail').textContent = institution.email;
+  document.getElementById('instTypeIcon').textContent = typeIcons[institution.type] || '🏛️';
+  document.getElementById('instTypeLabel').textContent = typeLabels[institution.type] || institution.type;
+
+  // Check AI status
+  const aiR = await api('/api/ai/status');
+  if (aiR.ok) {
+    const { available } = await aiR.json();
+    if (available) document.getElementById('aiStatusBadge').classList.remove('hidden');
+  }
+
+  await Promise.all([loadStats(), loadCases()]);
+}
+
+// ── Stats ─────────────────────────────────────────────────────────
+async function loadStats() {
+  const r = await api('/api/stats');
+  if (!r.ok) return;
+  const s = await r.json();
+  document.getElementById('s-total').textContent    = s.total;
+  document.getElementById('s-active').textContent   = s.active;
+  document.getElementById('s-resolved').textContent = s.resolved;
+  document.getElementById('s-rate').textContent     = s.resolution_rate + '%';
+
+  // Type chart
+  const chart = document.getElementById('typeChart');
+  const conflictLabels = { interpersonal:'Interpersonal', recursos:'Recursos', procedimental:'Procedimental', valores:'Valores', informacion:'Información', intereses:'Intereses', estructural:'Estructural', laboral:'Laboral', comunitario:'Comunitario', sin_clasificar:'Sin clasificar', otro:'Otro' };
+  if (!s.by_type.length) { chart.innerHTML = '<div class="case-empty">Sin datos aún</div>'; return; }
+  const max = Math.max(...s.by_type.map(t => t.n));
+  chart.innerHTML = s.by_type.map(t => `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="font-size:12.5px;color:var(--muted);width:110px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${conflictLabels[t.t] || t.t}</div>
+      <div style="flex:1;background:var(--bg);border-radius:4px;height:8px;overflow:hidden;">
+        <div style="height:100%;border-radius:4px;background:var(--teal);width:${Math.round(t.n/max*100)}%;transition:width .5s;"></div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--deep);width:20px;text-align:right;">${t.n}</div>
+    </div>`).join('');
+}
+
+// ── Cases ─────────────────────────────────────────────────────────
+async function loadCases() {
+  const r = await api('/api/cases');
+  if (!r.ok) return;
+  allCases = await r.json();
+  renderRecentCases();
+  renderCaseList();
+}
+
+function renderRecentCases() {
+  const el = document.getElementById('recentList');
+  const recent = allCases.slice(0, 5);
+  if (!recent.length) { el.innerHTML = '<div class="case-empty">Sin casos aún — crea el primero</div>'; return; }
+  el.innerHTML = recent.map(c => `
+    <div class="case-row" onclick="openCase(${c.id})" style="grid-template-columns:1fr auto;">
+      <div>
+        <div class="case-title">${esc(c.title)}</div>
+        <div class="case-meta">
+          <span class="badge badge-${c.status}">${c.status}</span>
+          ${c.ai_assisted ? '<span class="badge badge-ai">✨ IA</span>' : ''}
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);">${fmtDate(c.created_at)}</div>
+    </div>`).join('');
+}
+
+function renderCaseList() {
+  const q      = document.getElementById('searchInput')?.value.toLowerCase() || '';
+  const status = document.getElementById('statusFilter')?.value || '';
+  const mode   = document.getElementById('modeFilter')?.value || '';
+
+  let filtered = allCases.filter(c => {
+    const matchQ = !q || c.title.toLowerCase().includes(q) || c.description.toLowerCase().includes(q);
+    const matchS = !status || c.status === status;
+    const matchM = mode === '' || String(c.ai_assisted) === mode;
+    return matchQ && matchS && matchM;
+  });
+
+  const el = document.getElementById('caseList');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="case-empty">${allCases.length ? 'Sin resultados para los filtros aplicados' : 'No hay casos aún — ¡crea el primero!'}</div>`;
+    return;
+  }
+
+  el.innerHTML = filtered.map(c => `
+    <div class="case-row" onclick="openCase(${c.id})">
+      <div>
+        <div class="case-title">${esc(c.title)}</div>
+        <div class="case-meta">
+          <span>${fmtDate(c.created_at)}</span>
+          <span>·</span>
+          <span>${c.party_count} parte${c.party_count !== 1 ? 's' : ''}</span>
+          <span>·</span>
+          <span>${c.msg_count} mensaje${c.msg_count !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      <span class="badge badge-${c.severity || 'media'}">${c.severity || 'media'}</span>
+      <span class="badge badge-${c.status}">${c.status}</span>
+      ${c.ai_assisted ? '<span class="badge badge-ai">✨ IA</span>' : '<span style="width:44px"></span>'}
+    </div>`).join('');
+}
+
+function filterCases() { renderCaseList(); }
+function openCase(id) { window.location.href = `/case.html?id=${id}`; }
+
+// ── Views ─────────────────────────────────────────────────────────
+function showView(name) {
+  ['dashboard', 'cases'].forEach(v => {
+    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+    document.getElementById(`nav-${v}`)?.classList.toggle('active', v === name);
+  });
+  document.getElementById('nav-new')?.classList.remove('active');
+  if (name === 'cases') renderCaseList();
+}
+
+// ── New case modal ────────────────────────────────────────────────
+function openNewCaseModal(forceAI = false) {
+  document.getElementById('newCaseModal').classList.remove('hidden');
+  goStep1();
+  if (forceAI) selectMode(true);
+  document.getElementById('nc-title').focus();
+}
+function closeNewCaseModal() { document.getElementById('newCaseModal').classList.add('hidden'); }
+function closeCaseModal(e) { if (e.target === document.getElementById('newCaseModal')) closeNewCaseModal(); }
+
+function selectMode(isAI) {
+  aiAssisted = isAI;
+  document.getElementById('mode-ai').classList.toggle('active', isAI);
+  document.getElementById('mode-human').classList.toggle('active', !isAI);
+  document.getElementById('aiModeNote').style.display = isAI ? 'block' : 'none';
+  document.getElementById('humanMediatorWrap').classList.toggle('hidden', isAI);
+}
+
+function goStep1() {
+  document.getElementById('case-step-1').classList.remove('hidden');
+  document.getElementById('case-step-2').classList.add('hidden');
+  document.getElementById('step-ind-1').className = 'modal-step active';
+  document.getElementById('step-ind-2').className = 'modal-step';
+  setModalAlert('');
+}
+
+function goStep2() {
+  const title = document.getElementById('nc-title').value.trim();
+  const desc  = document.getElementById('nc-desc').value.trim();
+  if (!title) { setModalAlert('El título del conflicto es requerido'); return; }
+  if (!desc)  { setModalAlert('La descripción es requerida'); return; }
+
+  document.getElementById('case-step-1').classList.add('hidden');
+  document.getElementById('case-step-2').classList.remove('hidden');
+  document.getElementById('step-ind-1').className = 'modal-step done';
+  document.getElementById('step-ind-2').className = 'modal-step active';
+
+  partyCount = 0;
+  document.getElementById('partiesList').innerHTML = '';
+  addPartyRow('Parte A', 'parte_a');
+  addPartyRow('Parte B', 'parte_b');
+}
+
+function addPartyRow(namePlaceholder = '', roleVal = 'parte') {
+  partyCount++;
+  const id = `party-${partyCount}`;
+  const div = document.createElement('div');
+  div.id = id;
+  div.style.cssText = 'background:var(--bg);border-radius:10px;padding:14px;border:1px solid var(--border);position:relative;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;';
+  div.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label class="form-label" style="font-size:12px;">Nombre</label>
+        <input type="text" class="form-input" style="padding:8px 12px;" placeholder="${namePlaceholder || 'Nombre de la parte'}" data-role="${roleVal}" name="party-name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="font-size:12px;">Correo <span style="font-weight:400;opacity:.55">(opc.)</span></label>
+        <input type="email" class="form-input" style="padding:8px 12px;" placeholder="correo@ejemplo.com" name="party-email"/>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label" style="font-size:12px;">Posición / Interés</label>
+        <input type="text" class="form-input" style="padding:8px 12px;" placeholder="¿Qué quiere esta parte?" name="party-pos"/>
+      </div>
+    </div>
+    <button onclick="document.getElementById('${id}').remove()" class="btn btn-ghost btn-icon" style="margin-top:22px;" title="Eliminar">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+  document.getElementById('partiesList').appendChild(div);
+}
+
+async function createCase() {
+  const title    = document.getElementById('nc-title').value.trim();
+  const desc     = document.getElementById('nc-desc').value.trim();
+  const mediator = document.getElementById('nc-mediator').value.trim();
+
+  const parties = [];
+  document.querySelectorAll('#partiesList > div').forEach(row => {
+    const name = row.querySelector('[name="party-name"]')?.value.trim();
+    if (name) parties.push({
+      name,
+      email:    row.querySelector('[name="party-email"]')?.value.trim() || undefined,
+      role:     row.querySelector('[name="party-name"]')?.dataset.role || 'parte',
+      position: row.querySelector('[name="party-pos"]')?.value.trim() || undefined,
+    });
+  });
+
+  if (!parties.length) { setModal2Alert('Agrega al menos una parte'); return; }
+
+  const btn = document.getElementById('createCaseBtn');
+  btn.textContent = 'Creando…'; btn.disabled = true;
+
+  try {
+    const r = await api('/api/cases', {
+      method: 'POST',
+      body: JSON.stringify({ title, description: desc, ai_assisted: aiAssisted, mediator_name: mediator || undefined, parties })
+    });
+    const c = await r.json();
+    if (!r.ok) throw new Error(c.error);
+    closeNewCaseModal();
+    window.location.href = `/case.html?id=${c.id}`;
+  } catch (e) {
+    setModal2Alert(e.message);
+    btn.textContent = 'Crear mediación →'; btn.disabled = false;
+  }
+}
+
+function setModalAlert(msg) {
+  const el = document.getElementById('modalAlert');
+  el.textContent = msg; el.className = msg ? 'alert alert-error' : 'alert hidden';
+}
+function setModal2Alert(msg) {
+  const el = document.getElementById('modal2Alert');
+  el.textContent = msg; el.className = msg ? 'alert alert-error' : 'alert hidden';
+}
+
+// ── User menu ──────────────────────────────────────────────────────
+function toggleUserMenu() {
+  document.getElementById('userMenu').classList.toggle('hidden');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.topbar-user') && !e.target.closest('#userMenu'))
+    document.getElementById('userMenu')?.classList.add('hidden');
+});
+
+function logout() {
+  localStorage.clear();
+  window.location.href = '/auth.html';
+}
+
+// ── Utils ──────────────────────────────────────────────────────────
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' });
+}
+
+init();
+</script>
+</body>
+</html>

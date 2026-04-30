@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WaConnect — Caso</title>
+<link rel="stylesheet" href="/css/app.css"/>
+<style>
+.case-topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(245,239,230,0.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border); padding: 0 24px; height: var(--topbar-h);
+}
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--muted); background: none; border: none;
+  cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: all .15s;
+}
+.back-btn:hover { background: rgba(11,42,74,.06); color: var(--deep); }
+.case-title-bar { flex: 1; }
+.case-title-text { font-size: 16px; font-weight: 700; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 400px; }
+.case-subtitle { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+/* Layout */
+.case-page { display: grid; grid-template-columns: 300px 1fr; gap: 0; height: calc(100vh - var(--topbar-h)); }
+.case-sidebar-panel { border-right: 1px solid var(--border); overflow-y: auto; background: var(--paper); }
+.case-sidebar-inner { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.info-block { background: var(--bg); border-radius: var(--r); padding: 14px 16px; border: 1px solid var(--border); }
+.info-block-title { font-size: 11px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.info-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.info-row:last-child { border-bottom: none; padding-bottom: 0; }
+.info-row-label { color: var(--muted); }
+.info-row-val { font-weight: 600; color: var(--deep); text-align: right; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+
+.party-chip { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.party-chip-name { font-size: 13.5px; font-weight: 600; color: var(--deep); }
+.party-chip-role { font-size: 11px; color: var(--muted); }
+.party-chip-pos { font-size: 12px; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+/* AI Analysis */
+.analysis-card { background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.18); border-radius: var(--r); padding: 14px 16px; }
+.analysis-title { font-size: 11px; font-weight: 700; letter-spacing:.15em; text-transform:uppercase; color:#7c3aed; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.analysis-row { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-bottom:6px; }
+.analysis-row-label { color:var(--muted); }
+.analysis-row-val { font-weight:600; color:var(--deep); }
+.analysis-summary { font-size:12.5px; color:var(--deep); line-height:1.55; padding:10px; background:rgba(139,92,246,0.05); border-radius:8px; margin-top:8px; }
+.question-chip { background:var(--paper); border:1px solid rgba(139,92,246,.2); border-radius:8px; padding:7px 10px; font-size:12px; color:var(--deep); cursor:pointer; transition:background .15s; }
+.question-chip:hover { background:rgba(139,92,246,.08); }
+
+/* Mediation area */
+.case-main-panel { display: flex; flex-direction: column; overflow: hidden; }
+.case-toolbar { padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--paper); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tab-area { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+
+/* Agreement */
+.agreement-panel { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.agreement-card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.agreement-card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.agreement-content { padding: 18px; font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; color: var(--deep); min-height: 120px; }
+.agreement-editor-wrap { padding: 0; }
+.agreement-editor { width: 100%; min-height: 300px; padding: 16px 18px; border: none; outline: none; resize: none; font-size: 14px; line-height: 1.7; background: transparent; color: var(--deep); font-family: var(--font); }
+
+/* Status chips */
+.status-select { padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); font-size: 13px; color: var(--deep); outline: none; cursor: pointer; transition: border-color .15s; }
+.status-select:focus { border-color: var(--teal); }
+
+/* AI banner */
+.ai-banner {
+  background: linear-gradient(135deg, rgba(139,92,246,.08), rgba(14,197,216,.06));
+  border: 1px solid rgba(139,92,246,.2); border-radius: var(--r);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.ai-banner-text { font-size: 13px; color: var(--deep); }
+.ai-banner-text strong { color: #7c3aed; }
+
+/* Classify loading */
+.classify-loading { display: flex; align-items: center; gap: 10px; padding: 14px; font-size: 13px; color: #7c3aed; background: rgba(139,92,246,.06); border-radius: var(--r); border: 1px solid rgba(139,92,246,.15); }
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(139,92,246,.3); border-top-color: #7c3aed; border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .case-page { grid-template-columns: 1fr; }
+  .case-sidebar-panel { border-right: none; border-bottom: 1px solid var(--border); max-height: 300px; }
+}
+@media print {
+  .case-topbar, .case-sidebar-panel, .case-toolbar, .tabs, .toggle-group, .btn, .chat-input-row { display: none !important; }
+  .case-page { grid-template-columns: 1fr; }
+  .case-main-panel, .tab-area { overflow: visible; height: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="case-topbar">
+  <button class="back-btn" onclick="window.location.href='/dashboard.html'">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Dashboard
+  </button>
+  <div class="case-title-bar">
+    <div class="case-title-text" id="caseTitle">Cargando…</div>
+    <div class="case-subtitle" id="caseSubtitle"></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <select class="status-select" id="statusSel" onchange="updateStatus()">
+      <option value="nuevo">Nuevo</option>
+      <option value="activo">Activo</option>
+      <option value="resuelto">Resuelto</option>
+      <option value="cerrado">Cerrado</option>
+    </select>
+    <button class="btn btn-sm btn-outline" onclick="printCase()" title="Exportar / Imprimir">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Imprimir
+    </button>
+    <button class="btn btn-sm btn-danger" onclick="confirmDelete()" title="Eliminar caso">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Main layout -->
+<div class="case-page">
+
+  <!-- Left sidebar -->
+  <div class="case-sidebar-panel">
+    <div class="case-sidebar-inner">
+
+      <!-- Case info -->
+      <div class="info-block">
+        <div class="info-block-title">Información del caso</div>
+        <div class="info-row"><span class="info-row-label">Tipo</span><span class="info-row-val" id="si-type">—</span></div>
+        <div class="info-row"><span class="info-row-label">Severidad</span><span class="info-row-val" id="si-severity">—</span></div>
+        <div class="info-row"><span class="info-row-label">Modo</span><span class="info-row-val" id="si-mode">—</span></div>
+        <div class="info-row"><span class="info-row-label">Mediador</span><span class="info-row-val" id="si-mediator">—</span></div>
+        <div class="info-row"><span class="info-row-label">Creado</span><span class="info-row-val" id="si-date">—</span></div>
+        <div class="info-row"><span class="info-row-label">Resuelto</span><span class="info-row-val" id="si-resolved">—</span></div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div id="aiAnalysisBlock" class="hidden">
+        <div class="analysis-card" id="analysisCard"></div>
+      </div>
+
+      <!-- Classify button (AI cases without analysis) -->
+      <div id="classifyBtnBlock" class="hidden">
+        <button class="btn btn-sm w-full" style="background:rgba(139,92,246,.1);color:#7c3aed;border:1px solid rgba(139,92,246,.25);" onclick="classifyCase()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>
+          Clasificar con IA
+        </button>
+      </div>
+
+      <!-- Parties -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="info-block-title" style="margin-bottom:0;">Partes involucradas</div>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="openAddParty()" title="Agregar parte">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div id="partiesPanel" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Description -->
+      <div class="info-block">
+        <div class="info-block-title">Descripción</div>
+        <div id="caseDesc" style="font-size:13px;color:var(--muted);line-height:1.6;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right main panel -->
+  <div class="case-main-panel">
+    <div class="case-toolbar">
+      <div class="tabs" style="flex:none;">
+        <button class="tab-btn active" id="tab-mediation" onclick="switchTab('mediation')">💬 Mediación</button>
+        <button class="tab-btn" id="tab-agreement" onclick="switchTab('agreement')">📄 Acuerdo</button>
+      </div>
+
+      <!-- Mode toggle (only in mediation tab) -->
+      <div id="modeToggle" class="toggle-group" style="max-width:280px;">
+        <button class="toggle-btn" id="toggle-human" onclick="setMediationMode('human')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Humano
+        </button>
+        <button class="toggle-btn active ai-mode" id="toggle-ai" onclick="setMediationMode('ai')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M1 12h4M19 12h4"/></svg>
+          IA
+        </button>
+      </div>
+
+      <div style="flex:1;"></div>
+
+      <button class="btn btn-sm btn-outline" onclick="clearChat()" id="clearBtn" title="Limpiar chat">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>
+
+    <!-- MEDIATION TAB -->
+    <div class="tab-area" id="tab-mediation-content">
+      <div class="chat-messages" id="chatMessages">
+        <!-- Messages rendered here -->
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" placeholder="Escribe un mensaje…" rows="1"
+          onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="chat-send" id="sendBtn" onclick="sendMessage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- AGREEMENT TAB -->
+    <div class="tab-area hidden" id="tab-agreement-content">
+      <div class="agreement-panel">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm btn-outline" onclick="newAgreement()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuevo borrador
+          </button>
+          <button class="btn btn-sm" style="background:rgba(139,92,246,.1);color:#7c3aed;border:1px solid rgba(139,92,246,.2);" onclick="draftWithAI()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4"/></svg>
+            Generar con IA
+          </button>
+          <button class="btn btn-sm btn-teal" onclick="finalizeAgreement()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            Finalizar acuerdo
+          </button>
+          <button class="btn btn-sm btn-outline" onclick="printAgreement()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir
+          </button>
+        </div>
+
+        <div id="agreementList" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+        <!-- Editor -->
+        <div id="agreementEditor" class="hidden agreement-card">
+          <div class="agreement-card-header">
+            <div style="font-size:14px;font-weight:700;">Editor de acuerdo</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm btn-outline" onclick="cancelAgreementEdit()">Cancelar</button>
+              <button class="btn btn-sm btn-primary" onclick="saveAgreement()">Guardar borrador</button>
+            </div>
+          </div>
+          <div class="agreement-editor-wrap">
+            <textarea class="agreement-editor" id="agreementText" placeholder="Redacta el acuerdo de mediación aquí…
+
+ACUERDO DE MEDIACIÓN
+
+Institución: …
+Fecha: …
+Partes: …
+
+COMPROMISOS:
+1. …
+2. …
+
+SEGUIMIENTO: …
+
+Firmas:
+________________    ________________"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add party modal -->
+<div id="addPartyModal" class="modal-backdrop hidden" onclick="closeAddParty(event)">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:440px;">
+    <div class="modal-header">
+      <div class="modal-title">Agregar parte</div>
+      <button class="modal-close" onclick="closeAddPartyModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Nombre *</label><input type="text" class="form-input" id="ap-name" placeholder="Nombre de la parte"/></div>
+      <div class="form-group"><label class="form-label">Correo <span style="font-weight:400;opacity:.55">(opcional)</span></label><input type="email" class="form-input" id="ap-email" placeholder="correo@ejemplo.com"/></div>
+      <div class="form-group"><label class="form-label">Posición / Interés</label><input type="text" class="form-input" id="ap-pos" placeholder="¿Qué busca esta parte?"/></div>
+      <div id="apAlert" class="alert hidden"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAddPartyModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="addParty()">Agregar →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────
+const token = localStorage.getItem('wc_token');
+const inst  = JSON.parse(localStorage.getItem('wc_inst') || 'null');
+if (!token) { window.location.href = '/auth.html'; }
+
+const caseId = new URLSearchParams(location.search).get('id');
+if (!caseId) { window.location.href = '/dashboard.html'; }
+
+let caseData = null;
+let aiAvailable = false;
+let mediationMode = 'ai';
+let currentAgreementId = null;
+let aiHistory = [];     // [{role, content}]
+let currentTab = 'mediation';
+
+// ── API ───────────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}`, ...(opts.headers||{}) }
+  });
+  if (r.status === 401) { localStorage.clear(); window.location.href = '/auth.html'; }
+  return r;
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+async function init() {
+  const [caseR, aiR] = await Promise.all([
+    api(`/api/cases/${caseId}`),
+    api('/api/ai/status')
+  ]);
+  if (!caseR.ok) { alert('Caso no encontrado'); window.location.href = '/dashboard.html'; return; }
+
+  caseData   = await caseR.json();
+  const aiSt = await aiR.json();
+  aiAvailable = aiSt.available;
+
+  renderCaseInfo();
+  renderParties();
+  renderMessages();
+  renderAgreements();
+
+  // Set mode based on case
+  if (caseData.ai_assisted && aiAvailable) setMediationMode('ai');
+  else setMediationMode('human');
+
+  // Show classify button if AI case but not classified yet
+  if (caseData.ai_assisted && !caseData.ai_analysis && aiAvailable) {
+    document.getElementById('classifyBtnBlock').classList.remove('hidden');
+    addSystemMessage('✨ Este caso está configurado para mediación con IA. Haz clic en "Clasificar con IA" en el panel izquierdo para comenzar el análisis.');
+  } else if (caseData.ai_assisted && caseData.ai_analysis) {
+    renderAIAnalysis(JSON.parse(caseData.ai_analysis));
+    if (!caseData.messages?.length) {
+      addSystemMessage('✨ El conflicto ya fue clasificado. Comienza la mediación escribiendo el mensaje de apertura o haciendo clic en una pregunta sugerida.');
+    }
+  } else if (!aiAvailable) {
+    document.getElementById('toggle-ai').disabled = true;
+    document.getElementById('toggle-ai').style.opacity = '.4';
+    document.getElementById('toggle-ai').title = 'IA no configurada — agrega ANTHROPIC_API_KEY al .env';
+    setMediationMode('human');
+  }
+}
+
+// ── Case info rendering ───────────────────────────────────────────
+const conflictLabels = { interpersonal:'Interpersonal', recursos:'Recursos', procedimental:'Procedimental', valores:'Valores', informacion:'Información', intereses:'Intereses', estructural:'Estructural', laboral:'Laboral', comunitario:'Comunitario', sin_clasificar:'Sin clasificar', otro:'Otro' };
+
+function renderCaseInfo() {
+  document.title = `WaConnect — ${caseData.title}`;
+  document.getElementById('caseTitle').textContent = caseData.title;
+  document.getElementById('caseSubtitle').textContent = `Caso #${caseData.id} · ${fmtDate(caseData.created_at)}`;
+  document.getElementById('caseDesc').textContent = caseData.description;
+  document.getElementById('statusSel').value = caseData.status;
+
+  document.getElementById('si-type').textContent     = conflictLabels[caseData.conflict_type] || caseData.conflict_type || '—';
+  document.getElementById('si-severity').innerHTML   = severityBadge(caseData.severity);
+  document.getElementById('si-mode').innerHTML       = caseData.ai_assisted ? '<span class="badge badge-ai">✨ IA</span>' : 'Humano';
+  document.getElementById('si-mediator').textContent = caseData.mediator_name || '—';
+  document.getElementById('si-date').textContent     = fmtDate(caseData.created_at);
+  document.getElementById('si-resolved').textContent = caseData.resolved_at ? fmtDate(caseData.resolved_at) : '—';
+}
+
+function severityBadge(s) {
+  const map = { baja:'badge-baja', media:'badge-media', alta:'badge-alta', critica:'badge-critica' };
+  return `<span class="badge ${map[s]||'badge-media'}">${s||'media'}</span>`;
+}
+
+// ── Parties ───────────────────────────────────────────────────────
+function renderParties() {
+  const el = document.getElementById('partiesPanel');
+  if (!caseData.parties?.length) { el.innerHTML = '<div style="font-size:12px;color:var(--muted);">Sin partes registradas</div>'; return; }
+  el.innerHTML = caseData.parties.map(p => `
+    <div class="party-chip">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div class="party-chip-name">${esc(p.name)}</div>
+          <div class="party-chip-role">${p.role || 'parte'} ${p.email ? '· ' + esc(p.email) : ''}</div>
+          ${p.position_txt ? `<div class="party-chip-pos">"${esc(p.position_txt)}"</div>` : ''}
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm" onclick="deleteParty(${p.id})" title="Eliminar">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function openAddParty() { document.getElementById('addPartyModal').classList.remove('hidden'); document.getElementById('ap-name').focus(); }
+function closeAddPartyModal() { document.getElementById('addPartyModal').classList.add('hidden'); }
+function closeAddParty(e) { if (e.target === document.getElementById('addPartyModal')) closeAddPartyModal(); }
+
+async function addParty() {
+  const name = document.getElementById('ap-name').value.trim();
+  const email = document.getElementById('ap-email').value.trim();
+  const pos = document.getElementById('ap-pos').value.trim();
+  if (!name) { document.getElementById('apAlert').textContent = 'El nombre es requerido'; document.getElementById('apAlert').className = 'alert alert-error'; return; }
+
+  const r = await api(`/api/cases/${caseId}/parties`, { method:'POST', body: JSON.stringify({ name, email, position_txt: pos }) });
+  const party = await r.json();
+  if (!r.ok) { document.getElementById('apAlert').textContent = party.error; document.getElementById('apAlert').className = 'alert alert-error'; return; }
+
+  caseData.parties = [...(caseData.parties||[]), party];
+  renderParties();
+  closeAddPartyModal();
+  ['ap-name','ap-email','ap-pos'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('apAlert').className = 'alert hidden';
+}
+
+async function deleteParty(pid) {
+  if (!confirm('¿Eliminar esta parte?')) return;
+  await api(`/api/parties/${pid}`, { method:'DELETE' });
+  caseData.parties = caseData.parties.filter(p => p.id !== pid);
+  renderParties();
+}
+
+// ── AI Analysis ───────────────────────────────────────────────────
+function renderAIAnalysis(a) {
+  if (!a) return;
+  document.getElementById('aiAnalysisBlock').classList.remove('hidden');
+  document.getElementById('classifyBtnBlock').classList.add('hidden');
+  document.getElementById('analysisCard').innerHTML = `
+    <div class="analysis-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+      Análisis IA
+    </div>
+    <div class="analysis-row"><span class="analysis-row-label">Tipo</span><span class="analysis-row-val">${conflictLabels[a.conflict_type]||a.conflict_type||'—'}</span></div>
+    <div class="analysis-row"><span class="analysis-row-label">Subtipo</span><span class="analysis-row-val" style="max-width:140px;text-align:right;font-size:11.5px;">${a.conflict_subtype||'—'}</span></div>
+    <div class="analysis-row"><span class="analysis-row-label">Severidad</span><span class="analysis-row-val">${a.severity||'—'}</span></div>
+    <div class="analysis-row"><span class="analysis-row-label">Enfoque</span><span class="analysis-row-val">${a.recommended_approach||'—'}</span></div>
+    <div class="analysis-row"><span class="analysis-row-label">Sesiones est.</span><span class="analysis-row-val">${a.estimated_sessions||'—'}</span></div>
+    ${a.analysis_summary ? `<div class="analysis-summary">${esc(a.analysis_summary)}</div>` : ''}
+    ${a.wa_principle ? `<div style="margin-top:8px;font-size:11.5px;color:#7c3aed;font-style:italic;">和: ${esc(a.wa_principle)}</div>` : ''}
+    ${a.recommended_questions?.length ? `
+      <div style="margin-top:10px;">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Preguntas sugeridas</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${a.recommended_questions.map(q => `<div class="question-chip" onclick="useQuestion('${q.replace(/'/g,"\\'")}')">→ ${esc(q)}</div>`).join('')}
+        </div>
+      </div>` : ''}`;
+}
+
+async function classifyCase() {
+  const btn = document.getElementById('classifyBtnBlock');
+  btn.innerHTML = '<div class="classify-loading"><div class="spinner"></div>Clasificando con IA…</div>';
+
+  try {
+    const r = await api('/api/ai/classify', { method:'POST', body: JSON.stringify({ title: caseData.title, description: caseData.description, parties: caseData.parties }) });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.error); }
+    const analysis = await r.json();
+
+    // Save to case
+    const upR = await api(`/api/cases/${caseId}`, { method:'PUT', body: JSON.stringify({ conflict_type: analysis.conflict_type, conflict_subtype: analysis.conflict_subtype, severity: analysis.severity, ai_analysis: JSON.stringify(analysis) }) });
+    const updatedCase = await upR.json();
+    caseData = { ...caseData, ...updatedCase };
+
+    renderCaseInfo();
+    renderAIAnalysis(analysis);
+
+    // Save classification message
+    const classMsg = `✨ **Análisis completado**\n\nTipo de conflicto: ${conflictLabels[analysis.conflict_type]||analysis.conflict_type}\nSeveridad: ${analysis.severity}\nEnfoque recomendado: ${analysis.recommended_approach}\n\n${analysis.analysis_summary}\n\nPrincipio Wa: ${analysis.wa_principle}`;
+    appendBubble('WaConnect IA', classMsg, true);
+    await saveMsg('WaConnect IA', classMsg, true, 'analysis');
+
+    if (analysis.recommended_questions?.length) {
+      appendBubble('WaConnect IA', `**Preguntas para iniciar:**\n${analysis.recommended_questions.map((q,i)=>`${i+1}. ${q}`).join('\n')}`, true);
+    }
+  } catch(e) {
+    btn.innerHTML = `<button class="btn btn-sm w-full" style="background:rgba(139,92,246,.1);color:#7c3aed;border:1px solid rgba(139,92,246,.25);" onclick="classifyCase()">Reintentar clasificación</button>`;
+    addSystemMessage('❌ Error al clasificar: ' + e.message);
+  }
+}
+
+// ── Messages ──────────────────────────────────────────────────────
+function renderMessages() {
+  const el = document.getElementById('chatMessages');
+  el.innerHTML = '';
+  if (!caseData.messages?.length) return;
+  caseData.messages.forEach(m => appendBubble(m.sender, m.content, !!m.is_ai, false));
+  scrollChat();
+}
+
+function appendBubble(sender, content, isAI, scroll = true) {
+  const el = document.getElementById('chatMessages');
+  const isSystem = sender === '__system__';
+  const div = document.createElement('div');
+  div.className = `chat-bubble ${isSystem ? 'system' : isAI ? 'ai' : 'user'}`;
+
+  const formatted = markdownLite(esc(content));
+  div.innerHTML = `
+    ${!isSystem ? `<div class="bubble-meta">${isAI ? '🌸 WaConnect IA' : esc(sender)}</div>` : ''}
+    <div class="bubble-content">${formatted}</div>`;
+  el.appendChild(div);
+  if (scroll) scrollChat();
+  return div;
+}
+
+function addSystemMessage(text) {
+  appendBubble('__system__', text, false);
+}
+
+function scrollChat() {
+  const el = document.getElementById('chatMessages');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function saveMsg(sender, content, isAI, type = 'chat') {
+  await api(`/api/cases/${caseId}/messages`, { method:'POST', body: JSON.stringify({ sender, content, is_ai: isAI, msg_type: type }) });
+}
+
+// ── Send message ──────────────────────────────────────────────────
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  const senderName = inst?.name || 'Mediador';
+  input.value = ''; autoResize(input);
+
+  if (mediationMode === 'ai') {
+    await sendAIMessage(text, senderName);
+  } else {
+    await sendHumanMessage(text, senderName);
+  }
+}
+
+async function sendHumanMessage(text, sender) {
+  appendBubble(sender, text, false);
+  await saveMsg(sender, text, false);
+  scrollChat();
+}
+
+async function sendAIMessage(text, sender) {
+  if (!aiAvailable) { addSystemMessage('⚠️ La IA no está configurada. Usa el modo Humano o agrega tu ANTHROPIC_API_KEY.'); return; }
+
+  // Show user message
+  appendBubble(sender, text, false);
+  await saveMsg(sender, text, false);
+
+  // Add to history
+  aiHistory.push({ role: 'user', content: text });
+
+  // Show typing
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'chat-bubble ai';
+  typingDiv.innerHTML = '<div class="bubble-meta">🌸 WaConnect IA</div><div class="bubble-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  document.getElementById('chatMessages').appendChild(typingDiv);
+  scrollChat();
+
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+
+  try {
+    const r = await fetch('/api/ai/mediate', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` },
+      body: JSON.stringify({ caseCtx: { ...caseData, institution: inst?.name }, history: aiHistory.slice(0,-1), userMsg: text })
+    });
+
+    if (!r.ok) { const e = await r.json(); throw new Error(e.error); }
+
+    typingDiv.remove();
+    const aiDiv = appendBubble('WaConnect IA', '', true, false);
+    const contentEl = aiDiv.querySelector('.bubble-content');
+    let fullText = '';
+
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const raw = line.replace(/^data:\s*/, '');
+        if (raw === '[DONE]') break;
+        try {
+          const { text: t, error } = JSON.parse(raw);
+          if (error) throw new Error(error);
+          if (t) { fullText += t; contentEl.innerHTML = markdownLite(esc(fullText)); scrollChat(); }
+        } catch {}
+      }
+    }
+
+    // Save AI response
+    if (fullText) {
+      aiHistory.push({ role: 'assistant', content: fullText });
+      await saveMsg('WaConnect IA', fullText, true);
+    }
+  } catch(e) {
+    typingDiv.remove();
+    addSystemMessage('❌ Error de IA: ' + e.message);
+  } finally {
+    sendBtn.disabled = false;
+    document.getElementById('chatInput').focus();
+  }
+}
+
+function useQuestion(q) {
+  document.getElementById('chatInput').value = q;
+  document.getElementById('chatInput').focus();
+  switchTab('mediation');
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+}
+
+async function clearChat() {
+  if (!confirm('¿Limpiar el chat de esta sesión? Los mensajes guardados permanecen en el historial.')) return;
+  document.getElementById('chatMessages').innerHTML = '';
+  aiHistory = [];
+}
+
+// ── Mediation mode ────────────────────────────────────────────────
+function setMediationMode(mode) {
+  mediationMode = mode;
+  document.getElementById('toggle-ai').classList.toggle('active', mode === 'ai');
+  document.getElementById('toggle-human').classList.toggle('active', mode === 'human');
+  if (mode === 'ai' && !aiAvailable) {
+    addSystemMessage('⚠️ La IA no está disponible. Agrega ANTHROPIC_API_KEY al .env para habilitarla.');
+    setMediationMode('human'); return;
+  }
+  const placeholder = mode === 'ai' ? 'Escribe tu mensaje a WaConnect IA…' : 'Registra notas o comentarios de la sesión…';
+  document.getElementById('chatInput').placeholder = placeholder;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-mediation-content').classList.toggle('hidden', tab !== 'mediation');
+  document.getElementById('tab-agreement-content').classList.toggle('hidden', tab !== 'agreement');
+  document.getElementById('tab-mediation').classList.toggle('active', tab === 'mediation');
+  document.getElementById('tab-agreement').classList.toggle('active', tab !== 'mediation');
+  document.getElementById('modeToggle').classList.toggle('hidden', tab !== 'mediation');
+  document.getElementById('clearBtn').classList.toggle('hidden', tab !== 'mediation');
+}
+
+// ── Agreements ────────────────────────────────────────────────────
+function renderAgreements() {
+  const el = document.getElementById('agreementList');
+  if (!caseData.agreements?.length) { el.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0;">Sin acuerdos aún. Crea un borrador o genera uno con IA.</div>'; return; }
+
+  el.innerHTML = caseData.agreements.map(a => `
+    <div class="agreement-card">
+      <div class="agreement-card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="badge ${a.status==='firmado'?'badge-resuelto':a.status==='rechazado'?'badge-alta':'badge-nuevo'}">${a.status}</span>
+          <span style="font-size:12px;color:var(--muted);">${a.created_by==='ia'?'✨ Generado por IA':'Redactado manualmente'} · ${fmtDate(a.created_at)}</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-outline" onclick="editAgreement(${a.id}, ${JSON.stringify(a.content).replace(/"/g,'&quot;')})">Editar</button>
+          ${a.status!=='firmado' ? `<button class="btn btn-sm btn-teal" onclick="signAgreement(${a.id})">Firmar</button>` : ''}
+        </div>
+      </div>
+      <div class="agreement-content">${esc(a.content)}</div>
+    </div>`).join('');
+}
+
+function newAgreement() {
+  currentAgreementId = null;
+  document.getElementById('agreementText').value = getAgreementTemplate();
+  document.getElementById('agreementEditor').classList.remove('hidden');
+  document.getElementById('agreementText').focus();
+}
+
+function editAgreement(id, content) {
+  currentAgreementId = id;
+  document.getElementById('agreementText').value = content;
+  document.getElementById('agreementEditor').classList.remove('hidden');
+  document.getElementById('agreementText').focus();
+}
+
+function cancelAgreementEdit() {
+  document.getElementById('agreementEditor').classList.add('hidden');
+  currentAgreementId = null;
+}
+
+async function saveAgreement() {
+  const content = document.getElementById('agreementText').value.trim();
+  if (!content) { alert('El acuerdo no puede estar vacío'); return; }
+
+  if (currentAgreementId) {
+    const r = await api(`/api/agreements/${currentAgreementId}`, { method:'PUT', body: JSON.stringify({ content }) });
+    const updated = await r.json();
+    caseData.agreements = caseData.agreements.map(a => a.id === currentAgreementId ? updated : a);
+  } else {
+    const r = await api(`/api/cases/${caseId}/agreements`, { method:'POST', body: JSON.stringify({ content, created_by:'usuario' }) });
+    const newA = await r.json();
+    caseData.agreements = [newA, ...(caseData.agreements||[])];
+  }
+  cancelAgreementEdit();
+  renderAgreements();
+}
+
+async function signAgreement(id) {
+  if (!confirm('¿Finalizar y firmar este acuerdo? Esta acción marcará el acuerdo como oficial.')) return;
+  await api(`/api/agreements/${id}`, { method:'PUT', body: JSON.stringify({ status:'firmado' }) });
+  // Also mark case as resolved
+  await api(`/api/cases/${caseId}`, { method:'PUT', body: JSON.stringify({ status:'resuelto' }) });
+  caseData.status = 'resuelto';
+  document.getElementById('statusSel').value = 'resuelto';
+  const r = await api(`/api/cases/${caseId}/agreements`);
+  caseData.agreements = await r.json();
+  renderAgreements();
+  addSystemMessage('🎉 ¡Acuerdo firmado! El caso ha sido marcado como resuelto. Principio Wa (和) cumplido.');
+}
+
+async function finalizeAgreement() {
+  if (!caseData.agreements?.length) { alert('Crea un acuerdo primero'); return; }
+  const draft = caseData.agreements.find(a => a.status === 'borrador');
+  if (!draft) { alert('No hay borradores pendientes'); return; }
+  await signAgreement(draft.id);
+}
+
+async function draftWithAI() {
+  if (!aiAvailable) { alert('IA no configurada. Agrega ANTHROPIC_API_KEY al .env'); return; }
+
+  const summary = caseData.messages?.map(m => `${m.sender}: ${m.content}`).join('\n') || 'Sin mensajes de mediación previos.';
+  const btn = document.querySelector('#tab-agreement-content .btn-sm:nth-child(2)');
+  if (btn) { btn.textContent = 'Generando…'; btn.disabled = true; }
+
+  try {
+    const r = await api('/api/ai/draft-agreement', { method:'POST', body: JSON.stringify({ caseCtx: { ...caseData, institution: inst?.name }, summary }) });
+    const { agreement, error } = await r.json();
+    if (error) throw new Error(error);
+
+    // Save it
+    const sr = await api(`/api/cases/${caseId}/agreements`, { method:'POST', body: JSON.stringify({ content: agreement, created_by:'ia' }) });
+    const newA = await sr.json();
+    caseData.agreements = [newA, ...(caseData.agreements||[])];
+    renderAgreements();
+  } catch(e) {
+    alert('Error al generar acuerdo: ' + e.message);
+  } finally {
+    if (btn) { btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4"/></svg> Generar con IA'; btn.disabled = false; }
+  }
+}
+
+function getAgreementTemplate() {
+  const today = new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+  const parties = caseData.parties?.map(p=>p.name).join(', ') || '_______________';
+  return `ACUERDO DE MEDIACIÓN
+
+Lugar y fecha: _____________, ${today}
+Institución: ${inst?.name || '_______________'}
+
+PARTES INVOLUCRADAS:
+${caseData.parties?.map(p=>`- ${p.name} (${p.role||'parte'})`).join('\n') || '- _______________'}
+
+ANTECEDENTES:
+${caseData.description}
+
+COMPROMISOS ACORDADOS:
+1.
+2.
+3.
+
+MECANISMO DE SEGUIMIENTO:
+Las partes se reunirán en _______ días para verificar el cumplimiento de los compromisos.
+
+FIRMAS:
+
+${caseData.parties?.map(p=>`${p.name}\n______________________\n`).join('\n') || '______________________\n\n______________________\n'}
+
+Mediador/a: ______________________`;
+}
+
+// ── Status update ─────────────────────────────────────────────────
+async function updateStatus() {
+  const status = document.getElementById('statusSel').value;
+  await api(`/api/cases/${caseId}`, { method:'PUT', body: JSON.stringify({ status }) });
+  caseData.status = status;
+}
+
+// ── Delete ────────────────────────────────────────────────────────
+async function confirmDelete() {
+  if (!confirm(`¿Eliminar el caso "${caseData.title}"? Esta acción no se puede deshacer.`)) return;
+  await api(`/api/cases/${caseId}`, { method:'DELETE' });
+  window.location.href = '/dashboard.html';
+}
+
+// ── Print ─────────────────────────────────────────────────────────
+function printCase() { window.print(); }
+function printAgreement() {
+  switchTab('agreement');
+  setTimeout(() => window.print(), 300);
+}
+
+// ── Utils ─────────────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtDate(d) { if (!d) return '—'; return new Date(d).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}); }
+
+function markdownLite(s) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br/>');
+}
+
+init();
+</script>
+</body>
+</html>

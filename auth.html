@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WaConnect — Acceso</title>
+<link rel="stylesheet" href="/css/app.css"/>
+<style>
+.auth-brand-logo { display:flex; align-items:center; gap:10px; margin-bottom:40px; }
+.auth-brand-word { font-weight:700; font-size:24px; letter-spacing:-.025em; color:var(--paper); }
+.auth-brand-word span { color:var(--teal); }
+.auth-brand-tagline { font-size:28px; font-weight:700; color:var(--paper); line-height:1.2; max-width:340px; margin-bottom:16px; }
+.auth-brand-tagline em { font-style:normal; color:var(--teal); }
+.auth-brand-sub { font-size:15px; color:rgba(245,239,230,0.6); line-height:1.7; max-width:320px; }
+.auth-brand-features { margin-top:40px; display:flex; flex-direction:column; gap:14px; }
+.auth-feature { display:flex; align-items:center; gap:12px; color:rgba(245,239,230,0.75); font-size:14px; }
+.auth-feature-icon { width:34px; height:34px; border-radius:9px; background:rgba(14,197,216,0.15); border:1px solid rgba(14,197,216,0.25); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.auth-kanji { position:absolute; bottom:-40px; right:-20px; font-family:var(--jp); font-size:280px; font-weight:600; color:rgba(14,197,216,0.06); pointer-events:none; user-select:none; line-height:1; }
+.inst-type-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.inst-type-btn {
+  padding:10px 8px; border-radius:10px; border:1.5px solid var(--border);
+  background:var(--bg); cursor:pointer; text-align:center;
+  transition:all .15s; display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.inst-type-btn:hover { border-color:rgba(14,197,216,0.4); background:rgba(14,197,216,0.06); }
+.inst-type-btn.selected { border-color:var(--teal); background:rgba(14,197,216,0.1); }
+.inst-type-btn .icon { font-size:22px; }
+.inst-type-btn .label { font-size:11.5px; font-weight:600; color:var(--deep); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+</style>
+</head>
+<body>
+<div class="auth-shell">
+  <!-- Brand side -->
+  <div class="auth-brand">
+    <div class="auth-kanji">和</div>
+    <div>
+      <div class="auth-brand-logo">
+        <svg width="36" height="36" viewBox="0 0 200 200" fill="none">
+          <path d="M 144.7 36.1 A 78 78 0 1 1 106.8 22.3" fill="none" stroke="rgba(245,239,230,0.5)" stroke-width="9" stroke-linecap="round"/>
+          <g stroke="#0EC5D8" stroke-width="2" opacity="0.9">
+            <line x1="60" y1="70" x2="100" y2="55"/><line x1="100" y1="55" x2="140" y2="80"/>
+            <line x1="60" y1="70" x2="80" y2="115"/><line x1="80" y1="115" x2="125" y2="120"/>
+            <line x1="100" y1="55" x2="125" y2="120"/><line x1="125" y1="120" x2="100" y2="155"/>
+            <line x1="140" y1="80" x2="125" y2="120"/>
+          </g>
+          <circle cx="60" cy="70" r="5.5" fill="#0EC5D8"/><circle cx="100" cy="55" r="5.5" fill="#0EC5D8"/>
+          <circle cx="140" cy="80" r="5.5" fill="#0EC5D8"/><circle cx="80" cy="115" r="5.5" fill="#0EC5D8"/>
+          <circle cx="125" cy="120" r="9" fill="#0EC5D8"/><circle cx="100" cy="155" r="5.5" fill="#0EC5D8"/>
+        </svg>
+        <span class="auth-brand-word">Wa<span>Connect</span></span>
+      </div>
+      <div class="auth-brand-tagline">Armonía y tecnología para construir <em>paz</em>.</div>
+      <div class="auth-brand-sub">La plataforma de mediación y cultura de paz para cualquier institución — pública, privada o educativa.</div>
+
+      <div class="auth-brand-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EC5D8" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>
+          </div>
+          Mediación con IA o facilitador humano
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EC5D8" stroke-width="2.5" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><path d="M21 12c.552 0 1-.448 1-1V5c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v6c0 .552.448 1 1 1h1v4l4-4h13z"/></svg>
+          </div>
+          Acuerdos documentados y verificables
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EC5D8" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          </div>
+          Métricas de impacto en tiempo real
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EC5D8" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10z"/></svg>
+          </div>
+          Filosofía Wa (和) · Rumbo a Japón 33
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form side -->
+  <div class="auth-form-side">
+    <div class="auth-box">
+      <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:28px;transition:color .15s;" onmouseover="this.style.color='var(--deep)'" onmouseout="this.style.color='var(--muted)'">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Volver al inicio
+      </a>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Iniciar sesión</button>
+        <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Registrar institución</button>
+      </div>
+
+      <!-- Alert -->
+      <div id="alert" class="alert hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-section">
+        <div class="auth-title">Bienvenido de vuelta</div>
+        <div class="auth-sub">Ingresa con tu cuenta de institución</div>
+        <form class="auth-form" id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" class="form-input" id="l-email" placeholder="correo@institución.com" required autocomplete="email"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" class="form-input" id="l-password" placeholder="••••••••" required autocomplete="current-password"/>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-full" id="loginBtn">
+            Iniciar sesión →
+          </button>
+        </form>
+        <div style="margin-top:20px;text-align:center;font-size:13px;color:var(--muted);">
+          ¿No tienes cuenta?
+          <button onclick="switchTab('register')" style="background:none;border:none;color:var(--teal);font-weight:600;cursor:pointer;font-size:13px;">Registra tu institución</button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="register-section" class="hidden">
+        <div class="auth-title">Registrar institución</div>
+        <div class="auth-sub">Crea la cuenta de tu organización en WaConnect</div>
+        <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+
+          <div class="form-group">
+            <label class="form-label">Tipo de institución</label>
+            <div class="inst-type-grid" id="typeGrid">
+              <button type="button" class="inst-type-btn" data-type="educacion" onclick="selectType(this)">
+                <span class="icon">🏫</span><span class="label">Educativa</span>
+              </button>
+              <button type="button" class="inst-type-btn" data-type="empresa" onclick="selectType(this)">
+                <span class="icon">🏢</span><span class="label">Empresa</span>
+              </button>
+              <button type="button" class="inst-type-btn" data-type="gobierno" onclick="selectType(this)">
+                <span class="icon">🏛️</span><span class="label">Gobierno</span>
+              </button>
+              <button type="button" class="inst-type-btn" data-type="salud" onclick="selectType(this)">
+                <span class="icon">🏥</span><span class="label">Salud</span>
+              </button>
+              <button type="button" class="inst-type-btn" data-type="ong" onclick="selectType(this)">
+                <span class="icon">🤝</span><span class="label">ONG / Civil</span>
+              </button>
+              <button type="button" class="inst-type-btn" data-type="otro" onclick="selectType(this)">
+                <span class="icon">🌐</span><span class="label">Otro</span>
+              </button>
+            </div>
+            <input type="hidden" id="r-type" required/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nombre de la institución</label>
+            <input type="text" class="form-input" id="r-name" placeholder="Ej. Instituto Tecnológico de León" required autocomplete="organization"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" class="form-input" id="r-email" placeholder="admin@institución.com" required autocomplete="email"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Contraseña</label>
+            <input type="password" class="form-input" id="r-password" placeholder="Mínimo 6 caracteres" required autocomplete="new-password" minlength="6"/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Teléfono <span style="font-weight:400;opacity:.55">(opcional)</span></label>
+              <input type="tel" class="form-input" id="r-phone" placeholder="+52 477 000 0000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ciudad <span style="font-weight:400;opacity:.55">(opcional)</span></label>
+              <input type="text" class="form-input" id="r-city" placeholder="Ej. León"/>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-teal btn-lg w-full" id="registerBtn">
+            Crear cuenta →
+          </button>
+          <div style="font-size:12px;color:var(--muted);text-align:center;">
+            Al registrarte aceptas construir cultura de paz 🌸
+          </div>
+        </form>
+        <div style="margin-top:20px;text-align:center;font-size:13px;color:var(--muted);">
+          ¿Ya tienes cuenta?
+          <button onclick="switchTab('login')" style="background:none;border:none;color:var(--teal);font-weight:600;cursor:pointer;font-size:13px;">Inicia sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tab switch ───────────────────────────────────────────────────
+let selectedType = '';
+
+function switchTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-section').classList.toggle('hidden', !isLogin);
+  document.getElementById('register-section').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-register').classList.toggle('active', !isLogin);
+  hideAlert();
+}
+
+function selectType(btn) {
+  document.querySelectorAll('.inst-type-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedType = btn.dataset.type;
+  document.getElementById('r-type').value = selectedType;
+}
+
+// ── Alert ─────────────────────────────────────────────────────────
+function showAlert(msg, type = 'error') {
+  const el = document.getElementById('alert');
+  el.textContent = msg;
+  el.className = `alert alert-${type}`;
+  el.classList.remove('hidden');
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function hideAlert() {
+  document.getElementById('alert').classList.add('hidden');
+}
+
+// ── Login ─────────────────────────────────────────────────────────
+async function handleLogin(e) {
+  e.preventDefault();
+  hideAlert();
+  const btn = document.getElementById('loginBtn');
+  btn.textContent = 'Entrando…';
+  btn.disabled = true;
+
+  const email    = document.getElementById('l-email').value.trim();
+  const password = document.getElementById('l-password').value;
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    localStorage.setItem('wc_token', data.token);
+    localStorage.setItem('wc_inst', JSON.stringify(data.institution));
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    showAlert(err.message || 'Error al iniciar sesión');
+    btn.textContent = 'Iniciar sesión →';
+    btn.disabled = false;
+  }
+}
+
+// ── Register ─────────────────────────────────────────────────────
+async function handleRegister(e) {
+  e.preventDefault();
+  hideAlert();
+
+  if (!selectedType) { showAlert('Selecciona el tipo de institución'); return; }
+
+  const btn = document.getElementById('registerBtn');
+  btn.textContent = 'Creando cuenta…';
+  btn.disabled = true;
+
+  const body = {
+    name:     document.getElementById('r-name').value.trim(),
+    type:     selectedType,
+    email:    document.getElementById('r-email').value.trim(),
+    password: document.getElementById('r-password').value,
+    phone:    document.getElementById('r-phone').value.trim() || undefined,
+    city:     document.getElementById('r-city').value.trim() || undefined,
+  };
+
+  try {
+    const r = await fetch('/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    localStorage.setItem('wc_token', data.token);
+    localStorage.setItem('wc_inst', JSON.stringify(data.institution));
+    showAlert('¡Cuenta creada! Redirigiendo…', 'success');
+    setTimeout(() => { window.location.href = '/dashboard.html'; }, 1000);
+  } catch (err) {
+    showAlert(err.message || 'Error al registrar');
+    btn.textContent = 'Crear cuenta →';
+    btn.disabled = false;
+  }
+}
+
+// ── Guard: redirect if already logged in ─────────────────────────
+if (localStorage.getItem('wc_token')) {
+  window.location.href = '/dashboard.html';
+}
+</script>
+</body>
+</html>
